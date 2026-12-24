@@ -1,0 +1,28 @@
+﻿cmake_minimum_required(VERSION 3.20...3.31)
+project(Practice4 LANGUAGES CXX)
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_CXX_EXTENSIONS OFF)
+
+find_package(GTest CONFIG QUIET)
+if(NOT GTest_FOUND)
+    include(FetchContent)
+    set(gtest_force_shared_crt ON CACHE BOOL "" FORCE)
+    FetchContent_Declare(googletest
+        URL https://github.com/google/googletest/archive/refs/tags/v1.15.2.zip)
+    FetchContent_MakeAvailable(googletest)
+endif()
+
+enable_testing()
+add_executable(practice_tests interface_tests.cpp)
+if(EXISTS "${CMAKE_CURRENT_SOURCE_DIR}/structures.cpp")
+    target_sources(practice_tests PRIVATE structures.cpp behavior_tests.cpp)
+else()
+    # Compile future tests without linking undefined methods.
+    add_library(behavior_checks OBJECT behavior_tests.cpp)
+    target_link_libraries(behavior_checks PRIVATE GTest::gtest_main)
+    message(STATUS "Behavior tests compile only until structures.cpp exists")
+endif()
+target_link_libraries(practice_tests PRIVATE GTest::gtest_main)
+include(GoogleTest)
+gtest_discover_tests(practice_tests)
